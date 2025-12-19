@@ -1,0 +1,305 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Domain WHOIS Bookmarklet - Quick Install</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, 'Microsoft YaHei', sans-serif;
+            line-height: 1.6;
+            color: #333;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .card {
+            background: white;
+            border-radius: 16px;
+            padding: 40px;
+            max-width: 800px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            animation: slideUp 0.5s ease-out;
+        }
+        @keyframes slideUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        h1 {
+            font-size: 36px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: 10px;
+            text-align: center;
+        }
+        .subtitle {
+            text-align: center;
+            color: #666;
+            margin-bottom: 40px;
+            font-size: 18px;
+        }
+        .bookmarklet-area {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border-radius: 12px;
+            padding: 30px;
+            text-align: center;
+            margin: 30px 0;
+        }
+        .bookmarklet-button {
+            display: inline-block;
+            background: white;
+            color: #667eea;
+            padding: 18px 40px;
+            border-radius: 10px;
+            text-decoration: none;
+            font-size: 20px;
+            font-weight: 700;
+            cursor: move;
+            transition: all 0.3s;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+        }
+        .bookmarklet-button:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 6px 20px rgba(0,0,0,0.3);
+        }
+        .instruction {
+            color: white;
+            margin-top: 20px;
+            font-size: 16px;
+            opacity: 0.95;
+        }
+        .steps {
+            margin: 40px 0;
+        }
+        .step {
+            display: flex;
+            align-items: start;
+            margin: 25px 0;
+            padding: 20px;
+            background: #f8f9fa;
+            border-radius: 10px;
+            transition: transform 0.2s;
+        }
+        .step:hover {
+            transform: translateX(5px);
+        }
+        .step-icon {
+            font-size: 32px;
+            margin-right: 20px;
+            flex-shrink: 0;
+        }
+        .step-content h3 {
+            color: #667eea;
+            margin-bottom: 8px;
+        }
+        .step-content p {
+            color: #666;
+            line-height: 1.6;
+        }
+        .code-box {
+            background: #f8f9fa;
+            border: 2px solid #e9ecef;
+            border-radius: 8px;
+            padding: 20px;
+            margin: 20px 0;
+            font-family: 'Courier New', monospace;
+            font-size: 12px;
+            word-break: break-all;
+            position: relative;
+        }
+        .copy-btn {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            background: #667eea;
+            color: white;
+            border: none;
+            padding: 8px 15px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 12px;
+            transition: background 0.2s;
+        }
+        .copy-btn:hover {
+            background: #5568d3;
+        }
+        .copy-btn.copied {
+            background: #2e7d32;
+        }
+        .tabs {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+            border-bottom: 2px solid #e9ecef;
+        }
+        .tab {
+            padding: 10px 20px;
+            cursor: pointer;
+            border: none;
+            background: none;
+            font-size: 16px;
+            color: #666;
+            transition: all 0.2s;
+        }
+        .tab.active {
+            color: #667eea;
+            border-bottom: 3px solid #667eea;
+            font-weight: 600;
+        }
+        .tab-content {
+            display: none;
+        }
+        .tab-content.active {
+            display: block;
+        }
+        .demo-links {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin: 20px 0;
+        }
+        .demo-links a {
+            background: #f8f9fa;
+            color: #667eea;
+            padding: 8px 15px;
+            border-radius: 6px;
+            text-decoration: none;
+            transition: all 0.2s;
+        }
+        .demo-links a:hover {
+            background: #667eea;
+            color: white;
+        }
+        .feature-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+            gap: 15px;
+            margin: 30px 0;
+        }
+        .feature {
+            text-align: center;
+            padding: 20px;
+            background: #f8f9fa;
+            border-radius: 10px;
+        }
+        .feature-icon {
+            font-size: 36px;
+            margin-bottom: 10px;
+        }
+        .feature-title {
+            font-weight: 600;
+            color: #667eea;
+            margin-bottom: 5px;
+        }
+        .feature-desc {
+            font-size: 14px;
+            color: #666;
+        }
+    </style>
+</head>
+<body>
+    <div class="card">
+        <h1>🔍 Domain WHOIS</h1>
+        <p class="subtitle">一键提取网页域名并查询 WHOIS 信息</p>
+
+        <div class="bookmarklet-area">
+            <a href="javascript:(function(){const e=new Set;document.querySelectorAll('a[href]').forEach(t=>{const n=t.href.match(/^https?:\/\/([^\/\?#:]+)/);n&&e.add(n[1])}),document.querySelectorAll('img[src]').forEach(t=>{const n=t.src.match(/^https?:\/\/([^\/\?#:]+)/);n&&e.add(n[1])});const t=Array.from(e).filter(e=>e.includes('.'));if(0===t.length)return void alert('No domains found on this page.');const n=document.getElementById('domain-whois-modal');n&&n.remove();const a=document.createElement('div');a.id='domain-whois-modal',a.innerHTML=`<style>#domain-whois-modal{position:fixed;top:0;left:0;right:0;bottom:0;background:rgba(0,0,0,0.7);z-index:999999;display:flex;justify-content:center;align-items:center;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Arial,sans-serif}#domain-whois-content{background:white;width:90%;max-width:1200px;height:80vh;border-radius:8px;overflow:hidden;display:flex;flex-direction:column;box-shadow:0 4px 20px rgba(0,0,0,0.3)}#domain-whois-header{padding:20px;background:linear-gradient(135deg,#667eea 0%,#764ba2 100%);color:white;display:flex;justify-content:space-between;align-items:center}#domain-whois-close{background:rgba(255,255,255,0.2);border:none;color:white;font-size:24px;width:32px;height:32px;border-radius:4px;cursor:pointer}#domain-whois-close:hover{background:rgba(255,255,255,0.3)}#domain-whois-body{flex:1;overflow-y:auto;padding:20px}.domain-item{border:1px solid #e0e0e0;border-radius:6px;margin-bottom:12px;overflow:hidden;transition:box-shadow 0.2s}.domain-item:hover{box-shadow:0 2px 8px rgba(0,0,0,0.1)}.domain-header{padding:12px 16px;background:#f5f5f5;cursor:pointer;display:flex;align-items:center;gap:12px}.domain-header:hover{background:#efefef}.domain-index{font-weight:bold;color:#666;min-width:40px}.domain-favicon{width:16px;height:16px;flex-shrink:0}.domain-name{flex:1;font-weight:500;color:#1976d2}.domain-date{color:#2e7d32;font-size:14px}.domain-category{color:#666;font-size:14px}.domain-details{padding:16px;background:white;display:none;border-top:1px solid #e0e0e0}.domain-details.show{display:block}.loading{color:#999;font-style:italic}.error{color:#d32f2f}.whois-info{line-height:1.6}.whois-row{display:flex;margin-bottom:8px}.whois-label{font-weight:600;min-width:150px;color:#555}.whois-value{color:#333}</style><div id='domain-whois-content'><div id='domain-whois-header'><div><h2 style='margin:0'>Domain WHOIS Information</h2><p style='margin:5px 0 0 0;opacity:0.9'>Found ${t.length} domains</p></div><button id='domain-whois-close'>&times;</button></div><div id='domain-whois-body'></div></div>`,document.body.appendChild(a),document.getElementById('domain-whois-close').onclick=()=>a.remove(),a.onclick=e=>{e.target===a&&a.remove()};const o=document.getElementById('domain-whois-body');t.forEach((e,t)=>{const n=document.createElement('div');n.className='domain-item',n.innerHTML=`<div class='domain-header' data-domain='${e}'><span class='domain-index'>${t+1}</span><img class='domain-favicon' src='https://www.google.com/s2/favicons?domain=${e}' onerror='this.src=\\'data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%2216%22 height=%2216%22%3E%3Crect width=%2216%22 height=%2216%22 fill=%22%23ccc%22/%3E%3C/svg%3E\\''><span class='domain-name'>${e}</span><span class='domain-date' id='date-${t}'></span><span class='domain-category' id='category-${t}'></span></div><div class='domain-details' id='details-${t}'><div class='loading'>Loading WHOIS information...</div></div>`,o.appendChild(n);const a=n.querySelector('.domain-header'),s=n.querySelector('.domain-details');a.onclick=()=>{s.classList.toggle('show')&&s.innerHTML.includes('Loading')&&(async(e,t,n)=>{try{const a=await fetch(`https://rdap.org/domain/${e}`);if(!a.ok)throw new Error('WHOIS lookup failed');const o=await a.json(),s=o.events?.find(e=>'registration'===e.eventAction)?.eventDate;if(s){const e=document.getElementById(`date-${n}`);if(e){const t=new Date(s).getFullYear(),n=Math.floor((new Date-new Date(s))/864e5);e.textContent=`(${t}.${String(new Date(s).getMonth()+1).padStart(2,'0')}) ${n} days`}}let i='<div class=\"whois-info\">';if(i+=`<div class='whois-row'><span class='whois-label'>Domain:</span><span class='whois-value'>${o.ldhName||e}</span></div>`,o.status&&(i+=`<div class='whois-row'><span class='whois-label'>Status:</span><span class='whois-value'>${o.status.join(', ')}</span></div>`),o.events&&o.events.forEach(e=>{const t=e.eventAction.replace(/([A-Z])/g,' $1').trim(),n=new Date(e.eventDate).toLocaleDateString();i+=`<div class='whois-row'><span class='whois-label'>${t.charAt(0).toUpperCase()+t.slice(1)}:</span><span class='whois-value'>${n}</span></div>`}),o.nameservers){const e=o.nameservers.map(e=>e.ldhName).join(', ');i+=`<div class='whois-row'><span class='whois-label'>Nameservers:</span><span class='whois-value'>${e}</span></div>`}o.entities&&o.entities.forEach(e=>{const t=e.roles?e.roles.join(', '):'Entity',n=e.vcardArray?.[1]?.find(e=>'fn'===e[0])?.[3]||e.handle;n&&(i+=`<div class='whois-row'><span class='whois-label'>${t}:</span><span class='whois-value'>${n}</span></div>`)}),i+='</div>',t.innerHTML=i}catch(a){t.innerHTML=`<div class='error'>Failed to fetch WHOIS information.</div><div style='margin-top:10px;'><a href='https://who.is/whois/${e}' target='_blank'>Check on who.is →</a></div>`}})(e,s,t)}})})();" class="bookmarklet-button" id="bookmarklet-link">
+                📊 Domain WHOIS
+            </a>
+            <p class="instruction">
+                ⬆️ 拖动上面的按钮到书签栏<br>
+                或者右键点击 "添加到书签"
+            </p>
+        </div>
+
+        <div class="feature-grid">
+            <div class="feature">
+                <div class="feature-icon">🚀</div>
+                <div class="feature-title">快速提取</div>
+                <div class="feature-desc">自动抓取所有域名</div>
+            </div>
+            <div class="feature">
+                <div class="feature-icon">📊</div>
+                <div class="feature-title">WHOIS查询</div>
+                <div class="feature-desc">显示注册信息</div>
+            </div>
+            <div class="feature">
+                <div class="feature-icon">🎨</div>
+                <div class="feature-title">美观界面</div>
+                <div class="feature-desc">现代化设计</div>
+            </div>
+            <div class="feature">
+                <div class="feature-icon">🔒</div>
+                <div class="feature-title">隐私安全</div>
+                <div class="feature-desc">本地运行</div>
+            </div>
+        </div>
+
+        <div class="steps">
+            <div class="step">
+                <div class="step-icon">1️⃣</div>
+                <div class="step-content">
+                    <h3>安装书签</h3>
+                    <p>拖动上面的按钮到浏览器书签栏，或右键添加到书签</p>
+                </div>
+            </div>
+            <div class="step">
+                <div class="step-icon">2️⃣</div>
+                <div class="step-content">
+                    <h3>打开网页</h3>
+                    <p>访问任何包含域名链接的网页（试试在当前页面测试）</p>
+                </div>
+            </div>
+            <div class="step">
+                <div class="step-icon">3️⃣</div>
+                <div class="step-content">
+                    <h3>点击书签</h3>
+                    <p>点击书签栏中的 "Domain WHOIS"，查看所有域名和WHOIS信息</p>
+                </div>
+            </div>
+        </div>
+
+        <h3 style="margin-top: 40px; color: #667eea;">🧪 测试链接</h3>
+        <p style="color: #666; margin-bottom: 15px;">在当前页面点击书签试试：</p>
+        <div class="demo-links">
+            <a href="https://google.com">google.com</a>
+            <a href="https://github.com">github.com</a>
+            <a href="https://stackoverflow.com">stackoverflow.com</a>
+            <a href="https://cloudflare.com">cloudflare.com</a>
+            <a href="https://amazon.com">amazon.com</a>
+            <a href="https://reddit.com">reddit.com</a>
+        </div>
+
+        <p style="margin-top: 40px; text-align: center; color: #999; font-size: 14px;">
+            Made with ❤️ | <a href="README.md" style="color: #667eea;">查看文档</a>
+        </p>
+    </div>
+
+    <script>
+        // Local testing support
+        document.getElementById('bookmarklet-link').addEventListener('click', function(e) {
+            if (window.location.protocol === 'file:') {
+                e.preventDefault();
+                alert('In file:// protocol, please use the bookmarklet from your bookmarks bar after installation.');
+            }
+        });
+    </script>
+</body>
+</html>
+
