@@ -1,32 +1,61 @@
 (function() {
     'use strict';
 
+    const RESERVED_SUFFIXES = ['localhost', 'local', 'lan', 'test', 'example', 'invalid', 'localdomain'];
+    const DOMAIN_TEXT_REGEX = /\b((?:xn--)?[a-z0-9-]{1,63}(?:\.(?:xn--)?[a-z0-9-]{1,63})+)\b/gi;
+
+    function isIpAddress(host) {
+        if (!host) return false;
+        return /^(?:\d{1,3}\.){3}\d{1,3}$/.test(host) || /^\[?[a-f0-9:]+\]?$/i.test(host);
+    }
+
+    function normalizeDomain(raw) {
+        if (!raw) return '';
+        const withoutProtocol = raw.replace(/^https?:\/\//i, '');
+        const withoutPath = withoutProtocol.split(/[\/#?]/)[0] || '';
+        const withoutPort = withoutPath.split(':')[0] || '';
+        return withoutPort.trim().toLowerCase().replace(/\.$/, '');
+    }
+
+    function isLikelyDomain(host) {
+        if (!host || host.indexOf('.') === -1) return false;
+        if (isIpAddress(host)) return false;
+        if (RESERVED_SUFFIXES.some(suffix => host === suffix || host.endsWith(`.${suffix}`))) return false;
+        const labelPattern = /^(?:xn--)?[a-z0-9-]{1,63}$/;
+        return host.split('.').every(part => labelPattern.test(part));
+    }
+
+    function addDomain(targetSet, rawDomain) {
+        const normalized = normalizeDomain(rawDomain);
+        if (isLikelyDomain(normalized)) {
+            targetSet.add(normalized);
+        }
+    }
+
+    const whoisCache = new Map();
+
     // Extract all domains from the page
     function extractDomains() {
         const domains = new Set();
-        const domainRegex = /(?:https?:\/\/)?(?:www\.)?([a-zA-Z0-9-]+\.[a-zA-Z0-9-.]+)/gi;
-        
-        // Extract from links
-        document.querySelectorAll('a[href]').forEach(link => {
-            const href = link.href;
-            const match = href.match(/^https?:\/\/([^\/\?#:]+)/);
-            if (match) domains.add(match[1]);
-        });
-        
-        // Extract from text content
-        const textContent = document.body.innerText;
+        const collectFromUrl = (rawUrl) => {
+            try {
+                const url = new URL(rawUrl, window.location.href);
+                addDomain(domains, url.hostname);
+            } catch (e) {
+                addDomain(domains, rawUrl);
+            }
+        };
+
+        document.querySelectorAll('a[href]').forEach(link => collectFromUrl(link.href));
+        document.querySelectorAll('img[src], source[src], video[src], audio[src], iframe[src]').forEach(el => collectFromUrl(el.src));
+
+        const textContent = document.body.innerText || '';
         let match;
-        while ((match = domainRegex.exec(textContent)) !== null) {
-            domains.add(match[1]);
+        while ((match = DOMAIN_TEXT_REGEX.exec(textContent)) !== null) {
+            addDomain(domains, match[1]);
         }
-        
-        // Extract from images
-        document.querySelectorAll('img[src]').forEach(img => {
-            const match = img.src.match(/^https?:\/\/([^\/\?#:]+)/);
-            if (match) domains.add(match[1]);
-        });
-        
-        return Array.from(domains).filter(d => d.includes('.'));
+
+        return Array.from(domains).sort();
     }
 
     // Create modal UI
@@ -320,6 +349,16 @@
         });
     }
 
+    async function fetchWithTimeout(url, options = {}, timeoutMs = 12000) {
+        const controller = new AbortController();
+        const id = setTimeout(() => controller.abort(), timeoutMs);
+        try {
+            return await fetch(url, { ...options, signal: controller.signal });
+        } finally {
+            clearTimeout(id);
+        }
+    }
+
     // Get domain category based on domain name
     function getDomainCategory(domain) {
         const categories = {
@@ -368,16 +407,38 @@
 
     // Fetch WHOIS info
     async function fetchWhoisInfo(domain, detailsDiv, index) {
+        const cached = whoisCache.get(domain);
+        if (cached) {
+            const { dateHtml, extraText, categoryHtml, html } = cached;
+            if (dateHtml) {
+                const dateEl = document.getElementById(`date-${index}`);
+                if (dateEl) dateEl.innerHTML = dateHtml;
+            }
+            if (extraText) {
+                const extraEl = document.getElementById(`extra-${index}`);
+                if (extraEl) extraEl.textContent = extraText;
+            }
+            if (categoryHtml) {
+                const categoryEl = document.getElementById(`category-${index}`);
+                if (categoryEl) categoryEl.innerHTML = categoryHtml;
+            }
+            detailsDiv.innerHTML = html;
+            return;
+        }
+
+        let categoryHtml = '';
+        let categoryEl;
         try {
             // Set category immediately
             const category = getDomainCategory(domain);
-            const categoryEl = document.getElementById(`category-${index}`);
+            categoryEl = document.getElementById(`category-${index}`);
             if (categoryEl) {
                 categoryEl.innerHTML = `<span class="category-icon">${category.icon}</span>${category.text}`;
+                categoryHtml = categoryEl.innerHTML;
             }
 
             // Method 1: Using free RDAP API (Recommended)
-            const response = await fetch(`https://rdap.org/domain/${domain}`);
+            const response = await fetchWithTimeout(`https://rdap.org/domain/${domain}`);
 
             if (!response.ok) {
                 throw new Error('WHOIS lookup failed');
@@ -387,6 +448,8 @@
 
             // Extract registration date
             const regDate = data.events?.find(e => e.eventAction === 'registration')?.eventDate;
+            let dateHtml = '';
+            let extraText = '';
             if (regDate) {
                 const dateEl = document.getElementById(`date-${index}`);
                 if (dateEl) {
@@ -394,12 +457,14 @@
                     const year = regDateObj.getFullYear();
                     const month = String(regDateObj.getMonth() + 1).padStart(2, '0');
                     const daysOld = Math.floor((new Date() - regDateObj) / (1000 * 60 * 60 * 24));
-                    dateEl.innerHTML = `<span style="color:#16a34a;font-weight:600">(${year}.${month})</span> ${domain}`;
+                    dateHtml = `<span style="color:#16a34a;font-weight:600">(${year}.${month})</span> ${domain}`;
+                    dateEl.innerHTML = dateHtml;
 
                     // Set extra info (days)
                     const extraEl = document.getElementById(`extra-${index}`);
                     if (extraEl) {
-                        extraEl.textContent = `${daysOld}d`;
+                        extraText = `${daysOld}d`;
+                        extraEl.textContent = extraText;
                         extraEl.title = `${daysOld} days old`;
                     }
                 }
@@ -470,6 +535,12 @@
 
             html += '</div>';
             detailsDiv.innerHTML = html;
+            whoisCache.set(domain, {
+                html,
+                dateHtml,
+                extraText,
+                categoryHtml
+            });
 
         } catch (error) {
             // Fallback: Try alternative API
@@ -481,6 +552,8 @@
                     const domainInfo = data.domains[0];
                     let html = '<div class="whois-info">';
                     html += `<div class="whois-row"><span class="whois-label">🌐 Domain:</span><span class="whois-value">${domainInfo.domain}</span></div>`;
+                    let dateHtml = '';
+                    let extraText = '';
                     if (domainInfo.create_date) {
                         html += `<div class="whois-row"><span class="whois-label">📅 Created:</span><span class="whois-value">${domainInfo.create_date}</span></div>`;
 
@@ -491,11 +564,13 @@
                             const year = regDateObj.getFullYear();
                             const month = String(regDateObj.getMonth() + 1).padStart(2, '0');
                             const daysOld = Math.floor((new Date() - regDateObj) / (1000 * 60 * 60 * 24));
-                            dateEl.innerHTML = `<span style="color:#16a34a;font-weight:600">(${year}.${month})</span> ${domain}`;
+                            dateHtml = `<span style="color:#16a34a;font-weight:600">(${year}.${month})</span> ${domain}`;
+                            dateEl.innerHTML = dateHtml;
 
                             const extraEl = document.getElementById(`extra-${index}`);
                             if (extraEl) {
-                                extraEl.textContent = `${daysOld}d`;
+                                extraText = `${daysOld}d`;
+                                extraEl.textContent = extraText;
                             }
                         }
                     }
@@ -504,14 +579,27 @@
                     }
                     html += '</div>';
                     detailsDiv.innerHTML = html;
+                    whoisCache.set(domain, {
+                        html,
+                        dateHtml,
+                        extraText,
+                        categoryHtml
+                    });
                 } else {
                     throw new Error('No data found');
                 }
             } catch (fallbackError) {
-                detailsDiv.innerHTML = `<div class="error">❌ Failed to fetch WHOIS information. Domain may not be registered or API is unavailable.</div>
+                const reason = fallbackError?.name === 'AbortError' ? 'Request timed out or was blocked' : 'Domain may not be registered or API is unavailable';
+                detailsDiv.innerHTML = `<div class="error">❌ Failed to fetch WHOIS information. ${reason}.</div>
                     <div style="margin-top: 12px; font-size: 13px; color: #6b7280;">
                         <a href="https://who.is/whois/${domain}" target="_blank" style="color: #2563eb; text-decoration: none;">🔗 Check on who.is →</a>
                     </div>`;
+                whoisCache.set(domain, {
+                    html: detailsDiv.innerHTML,
+                    dateHtml: '',
+                    extraText: '',
+                    categoryHtml
+                });
             }
         }
     }
