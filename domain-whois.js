@@ -37,15 +37,14 @@
 
         const modal = document.createElement('div');
         modal.id = 'domain-whois-modal';
-        modal.innerHTML = `
-            <style>
+        modal.innerHTML = `<style>
                 #domain-whois-modal {
                     position: fixed;
                     top: 0;
                     left: 0;
                     right: 0;
                     bottom: 0;
-                    background: rgba(0, 0, 0, 0.7);
+                    background: rgba(0, 0, 0, 0.5);
                     z-index: 999999;
                     display: flex;
                     justify-content: center;
@@ -54,126 +53,197 @@
                 }
                 #domain-whois-content {
                     background: white;
-                    width: 90%;
-                    max-width: 1200px;
-                    height: 80vh;
-                    border-radius: 8px;
+                    width: 95%;
+                    max-width: 1400px;
+                    height: 90vh;
+                    border-radius: 12px;
                     overflow: hidden;
                     display: flex;
                     flex-direction: column;
-                    box-shadow: 0 4px 20px rgba(0,0,0,0.3);
+                    box-shadow: 0 10px 40px rgba(0,0,0,0.3);
                 }
                 #domain-whois-header {
-                    padding: 20px;
-                    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-                    color: white;
+                    padding: 20px 30px;
+                    background: white;
+                    border-bottom: 1px solid #e5e7eb;
                     display: flex;
                     justify-content: space-between;
                     align-items: center;
                 }
+                #domain-whois-header h2 {
+                    font-size: 20px;
+                    font-weight: 600;
+                    color: #111827;
+                    margin: 0;
+                }
+                #domain-whois-header p {
+                    font-size: 14px;
+                    color: #6b7280;
+                    margin: 4px 0 0 0;
+                }
                 #domain-whois-close {
-                    background: rgba(255,255,255,0.2);
+                    background: #f3f4f6;
                     border: none;
-                    color: white;
-                    font-size: 24px;
+                    color: #6b7280;
+                    font-size: 20px;
                     width: 32px;
                     height: 32px;
-                    border-radius: 4px;
+                    border-radius: 6px;
                     cursor: pointer;
+                    transition: all 0.2s;
                 }
                 #domain-whois-close:hover {
-                    background: rgba(255,255,255,0.3);
+                    background: #e5e7eb;
+                    color: #111827;
                 }
                 #domain-whois-body {
                     flex: 1;
                     overflow-y: auto;
-                    padding: 20px;
+                    background: #f9fafb;
                 }
-                .domain-item {
-                    border: 1px solid #e0e0e0;
-                    border-radius: 6px;
-                    margin-bottom: 12px;
-                    overflow: hidden;
-                    transition: box-shadow 0.2s;
+                .domain-table {
+                    width: 100%;
+                    border-collapse: collapse;
+                    background: white;
                 }
-                .domain-item:hover {
-                    box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+                .domain-row {
+                    border-bottom: 1px solid #f3f4f6;
+                    transition: background 0.15s;
                 }
-                .domain-header {
-                    padding: 12px 16px;
-                    background: #f5f5f5;
+                .domain-row:hover {
+                    background: #f9fafb;
+                }
+                .domain-row.expanded {
+                    background: #eff6ff;
+                }
+                .domain-cell {
+                    padding: 16px 20px;
+                    vertical-align: middle;
+                    font-size: 14px;
+                }
+                .cell-expand {
+                    width: 40px;
                     cursor: pointer;
-                    display: flex;
-                    align-items: center;
-                    gap: 12px;
+                    color: #9ca3af;
                 }
-                .domain-header:hover {
-                    background: #efefef;
+                .cell-expand:hover {
+                    color: #4b5563;
                 }
-                .domain-index {
-                    font-weight: bold;
-                    color: #666;
-                    min-width: 40px;
+                .expand-icon {
+                    transition: transform 0.2s;
+                    display: inline-block;
                 }
-                .domain-favicon {
+                .expand-icon.expanded {
+                    transform: rotate(90deg);
+                }
+                .cell-checkbox {
+                    width: 50px;
+                }
+                .cell-checkbox input {
                     width: 16px;
                     height: 16px;
-                    flex-shrink: 0;
+                    cursor: pointer;
+                }
+                .cell-index {
+                    width: 60px;
+                    color: #6b7280;
+                    font-weight: 500;
+                }
+                .cell-favicon {
+                    width: 60px;
+                }
+                .domain-favicon {
+                    width: 20px;
+                    height: 20px;
+                    border-radius: 4px;
+                }
+                .cell-domain {
+                    min-width: 250px;
                 }
                 .domain-name {
-                    flex: 1;
+                    color: #2563eb;
                     font-weight: 500;
-                    color: #1976d2;
+                    text-decoration: none;
                 }
-                .domain-date {
-                    color: #2e7d32;
-                    font-size: 14px;
+                .domain-name:hover {
+                    text-decoration: underline;
                 }
-                .domain-category {
-                    color: #666;
-                    font-size: 14px;
+                .cell-date {
+                    width: 180px;
+                    color: #059669;
+                    font-weight: 500;
+                }
+                .cell-category {
+                    min-width: 200px;
+                    color: #6b7280;
+                }
+                .category-icon {
+                    margin-right: 6px;
+                    vertical-align: middle;
+                }
+                .cell-extra {
+                    width: 80px;
+                    text-align: center;
+                    color: #6b7280;
+                }
+                .domain-details-row {
+                    display: none;
+                }
+                .domain-details-row.show {
+                    display: table-row;
+                }
+                .domain-details-cell {
+                    padding: 0;
+                    background: #f9fafb;
+                    border-bottom: 1px solid #e5e7eb;
                 }
                 .domain-details {
-                    padding: 16px;
+                    padding: 24px 80px;
                     background: white;
-                    display: none;
-                    border-top: 1px solid #e0e0e0;
-                }
-                .domain-details.show {
-                    display: block;
+                    margin: 8px 20px;
+                    border-radius: 8px;
+                    border: 1px solid #e5e7eb;
                 }
                 .loading {
-                    color: #999;
+                    color: #9ca3af;
                     font-style: italic;
+                    font-size: 14px;
                 }
                 .error {
-                    color: #d32f2f;
+                    color: #dc2626;
+                    font-size: 14px;
                 }
                 .whois-info {
-                    line-height: 1.6;
+                    line-height: 1.8;
                 }
                 .whois-row {
                     display: flex;
-                    margin-bottom: 8px;
+                    margin-bottom: 10px;
+                    font-size: 14px;
                 }
                 .whois-label {
                     font-weight: 600;
-                    min-width: 150px;
-                    color: #555;
+                    min-width: 180px;
+                    color: #374151;
                 }
                 .whois-value {
-                    color: #333;
+                    color: #6b7280;
+                    flex: 1;
                 }
             </style>
             <div id="domain-whois-content">
                 <div id="domain-whois-header">
                     <div>
-                        <h2 style="margin: 0;">Domain WHOIS Information</h2>
-                        <p style="margin: 5px 0 0 0; opacity: 0.9;">Found ${domains.length} domains</p>
+                        <h2>Domain WHOIS Information</h2>
+                        <p>Found ${domains.length} domains on this page</p>
                     </div>
-                    <button id="domain-whois-close">&times;</button>
+                    <button id="domain-whois-close">✕</button>
                 </div>
-                <div id="domain-whois-body"></div>
+                <div id="domain-whois-body">
+                    <table class="domain-table">
+                        <tbody id="domain-tbody"></tbody>
+                    </table>
+                </div>
             </div>
         `;
 
@@ -185,43 +255,127 @@
             if (e.target === modal) modal.remove();
         };
 
-        return document.getElementById('domain-whois-body');
+        return document.getElementById('domain-tbody');
     }
 
     // Render domain list
-    function renderDomains(container, domains) {
+    function renderDomains(tbody, domains) {
         domains.forEach((domain, index) => {
-            const item = document.createElement('div');
-            item.className = 'domain-item';
-            item.innerHTML = `
-                <div class="domain-header" data-domain="${domain}">
-                    <span class="domain-index">${index + 1}</span>
-                    <img class="domain-favicon" src="https://www.google.com/s2/favicons?domain=${domain}" onerror="this.src='data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%2216%22 height=%2216%22%3E%3Crect width=%2216%22 height=%2216%22 fill=%22%23ccc%22/%3E%3C/svg%3E'">
-                    <span class="domain-name">${domain}</span>
-                    <span class="domain-date" id="date-${index}"></span>
-                    <span class="domain-category" id="category-${index}"></span>
-                </div>
-                <div class="domain-details" id="details-${index}">
-                    <div class="loading">Loading WHOIS information...</div>
-                </div>
+            // Main row
+            const row = document.createElement('tr');
+            row.className = 'domain-row';
+            row.id = `row-${index}`;
+            row.innerHTML = `
+                <td class="domain-cell cell-expand">
+                    <span class="expand-icon" id="expand-${index}">▶</span>
+                </td>
+                <td class="domain-cell cell-checkbox">
+                    <input type="checkbox" id="check-${index}">
+                </td>
+                <td class="domain-cell cell-index">${index + 1}</td>
+                <td class="domain-cell cell-favicon">
+                    <img class="domain-favicon" src="https://www.google.com/s2/favicons?sz=32&domain=${domain}" onerror="this.src='data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%2220%22 height=%2220%22%3E%3Crect width=%2220%22 height=%2220%22 fill=%22%23e5e7eb%22 rx=%223%22/%3E%3C/svg%3E'">
+                </td>
+                <td class="domain-cell cell-domain">
+                    <a href="https://${domain}" target="_blank" class="domain-name">${domain}</a>
+                </td>
+                <td class="domain-cell cell-date">
+                    <span id="date-${index}"></span>
+                </td>
+                <td class="domain-cell cell-category">
+                    <span id="category-${index}"></span>
+                </td>
+                <td class="domain-cell cell-extra">
+                    <span id="extra-${index}"></span>
+                </td>
             `;
-            container.appendChild(item);
+            tbody.appendChild(row);
+
+            // Details row
+            const detailsRow = document.createElement('tr');
+            detailsRow.className = 'domain-details-row';
+            detailsRow.id = `details-row-${index}`;
+            detailsRow.innerHTML = `
+                <td colspan="8" class="domain-details-cell">
+                    <div class="domain-details" id="details-${index}">
+                        <div class="loading">Loading WHOIS information...</div>
+                    </div>
+                </td>
+            `;
+            tbody.appendChild(detailsRow);
 
             // Toggle details
-            const header = item.querySelector('.domain-header');
-            const details = item.querySelector('.domain-details');
-            header.onclick = () => {
-                const isShown = details.classList.toggle('show');
-                if (isShown && details.innerHTML.includes('Loading')) {
+            const expandCell = row.querySelector('.cell-expand');
+            const expandIcon = document.getElementById(`expand-${index}`);
+            expandCell.onclick = () => {
+                const isExpanded = detailsRow.classList.toggle('show');
+                row.classList.toggle('expanded');
+                expandIcon.classList.toggle('expanded');
+
+                const details = document.getElementById(`details-${index}`);
+                if (isExpanded && details.innerHTML.includes('Loading')) {
                     fetchWhoisInfo(domain, details, index);
                 }
             };
         });
     }
 
+    // Get domain category based on domain name
+    function getDomainCategory(domain) {
+        const categories = {
+            'google.com': { icon: '🔍', text: 'Search Engine' },
+            'youtube.com': { icon: '📺', text: 'Video Streaming' },
+            'facebook.com': { icon: '👥', text: 'Social Media' },
+            'twitter.com': { icon: '🐦', text: 'Social Media' },
+            'instagram.com': { icon: '📷', text: 'Social Media' },
+            'reddit.com': { icon: '💬', text: 'Forum' },
+            'amazon.com': { icon: '🛒', text: 'E-commerce' },
+            'github.com': { icon: '💻', text: 'Development Platform' },
+            'stackoverflow.com': { icon: '💡', text: 'Q&A Community' },
+            'cloudflare.com': { icon: '☁️', text: 'Cloud Services' },
+            'pornhub.org': { icon: '🔞', text: 'Adult Content' },
+            'netflix.com': { icon: '🎬', text: 'Streaming Service' },
+            'linkedin.com': { icon: '💼', text: 'Professional Network' }
+        };
+
+        // Check exact match
+        if (categories[domain]) {
+            return categories[domain];
+        }
+
+        // Check domain patterns
+        if (domain.includes('porn') || domain.includes('xxx') || domain.includes('sex')) {
+            return { icon: '🔞', text: 'Adult Content' };
+        }
+        if (domain.includes('shop') || domain.includes('store') || domain.includes('buy')) {
+            return { icon: '🛒', text: 'E-commerce' };
+        }
+        if (domain.includes('blog') || domain.includes('news')) {
+            return { icon: '📰', text: 'News & Media' };
+        }
+        if (domain.includes('game')) {
+            return { icon: '🎮', text: 'Gaming' };
+        }
+        if (domain.includes('tv') || domain.includes('video') || domain.includes('movie')) {
+            return { icon: '📺', text: 'Video & Entertainment' };
+        }
+        if (domain.includes('cloud') || domain.includes('host')) {
+            return { icon: '☁️', text: 'Cloud & Hosting' };
+        }
+
+        return { icon: '🌐', text: 'Website' };
+    }
+
     // Fetch WHOIS info
     async function fetchWhoisInfo(domain, detailsDiv, index) {
         try {
+            // Set category immediately
+            const category = getDomainCategory(domain);
+            const categoryEl = document.getElementById(`category-${index}`);
+            if (categoryEl) {
+                categoryEl.innerHTML = `<span class="category-icon">${category.icon}</span>${category.text}`;
+            }
+
             // Method 1: Using free RDAP API (Recommended)
             const response = await fetch(`https://rdap.org/domain/${domain}`);
 
@@ -236,9 +390,18 @@
             if (regDate) {
                 const dateEl = document.getElementById(`date-${index}`);
                 if (dateEl) {
-                    const year = new Date(regDate).getFullYear();
-                    const daysOld = Math.floor((new Date() - new Date(regDate)) / (1000 * 60 * 60 * 24));
-                    dateEl.textContent = `(${year}.${String(new Date(regDate).getMonth() + 1).padStart(2, '0')}) ${daysOld} days`;
+                    const regDateObj = new Date(regDate);
+                    const year = regDateObj.getFullYear();
+                    const month = String(regDateObj.getMonth() + 1).padStart(2, '0');
+                    const daysOld = Math.floor((new Date() - regDateObj) / (1000 * 60 * 60 * 24));
+                    dateEl.innerHTML = `<span style="color:#16a34a;font-weight:600">(${year}.${month})</span> ${domain}`;
+
+                    // Set extra info (days)
+                    const extraEl = document.getElementById(`extra-${index}`);
+                    if (extraEl) {
+                        extraEl.textContent = `${daysOld}d`;
+                        extraEl.title = `${daysOld} days old`;
+                    }
                 }
             }
 
@@ -246,35 +409,61 @@
             let html = '<div class="whois-info">';
 
             // Domain name
-            html += `<div class="whois-row"><span class="whois-label">Domain:</span><span class="whois-value">${data.ldhName || domain}</span></div>`;
+            html += `<div class="whois-row"><span class="whois-label">🌐 Domain Name:</span><span class="whois-value">${data.ldhName || domain}</span></div>`;
 
             // Status
             if (data.status) {
-                html += `<div class="whois-row"><span class="whois-label">Status:</span><span class="whois-value">${data.status.join(', ')}</span></div>`;
+                const statusText = data.status.map(s => s.replace(/^client|^server/, '')).join(', ');
+                html += `<div class="whois-row"><span class="whois-label">📊 Status:</span><span class="whois-value">${statusText}</span></div>`;
             }
 
             // Events (dates)
             if (data.events) {
+                const eventIcons = {
+                    'registration': '📅',
+                    'last changed': '🔄',
+                    'last update of RDAP database': '💾',
+                    'expiration': '⏰'
+                };
+
                 data.events.forEach(event => {
                     const eventName = event.eventAction.replace(/([A-Z])/g, ' $1').trim();
-                    const date = new Date(event.eventDate).toLocaleDateString();
-                    html += `<div class="whois-row"><span class="whois-label">${eventName.charAt(0).toUpperCase() + eventName.slice(1)}:</span><span class="whois-value">${date}</span></div>`;
+                    const eventLabel = eventName.charAt(0).toUpperCase() + eventName.slice(1);
+                    const icon = eventIcons[eventName.toLowerCase()] || '📌';
+                    const date = new Date(event.eventDate).toLocaleDateString('en-US', {
+                        year: 'numeric',
+                        month: 'short',
+                        day: 'numeric'
+                    });
+                    html += `<div class="whois-row"><span class="whois-label">${icon} ${eventLabel}:</span><span class="whois-value">${date}</span></div>`;
                 });
             }
 
             // Nameservers
-            if (data.nameservers) {
-                const ns = data.nameservers.map(n => n.ldhName).join(', ');
-                html += `<div class="whois-row"><span class="whois-label">Nameservers:</span><span class="whois-value">${ns}</span></div>`;
+            if (data.nameservers && data.nameservers.length > 0) {
+                const ns = data.nameservers.map(n => n.ldhName).join('<br>');
+                html += `<div class="whois-row"><span class="whois-label">🖥️ Nameservers:</span><span class="whois-value">${ns}</span></div>`;
             }
 
             // Entities (registrar, registrant)
             if (data.entities) {
+                const entityIcons = {
+                    'registrar': '🏢',
+                    'registrant': '👤',
+                    'administrative': '👔',
+                    'technical': '🔧',
+                    'abuse': '🚨'
+                };
+
                 data.entities.forEach(entity => {
-                    const role = entity.roles ? entity.roles.join(', ') : 'Entity';
-                    const name = entity.vcardArray?.[1]?.find(v => v[0] === 'fn')?.[3] || entity.handle;
-                    if (name) {
-                        html += `<div class="whois-row"><span class="whois-label">${role}:</span><span class="whois-value">${name}</span></div>`;
+                    if (entity.roles && entity.roles.length > 0) {
+                        const role = entity.roles[0].toLowerCase();
+                        const icon = entityIcons[role] || '📝';
+                        const roleLabel = role.charAt(0).toUpperCase() + role.slice(1);
+                        const name = entity.vcardArray?.[1]?.find(v => v[0] === 'fn')?.[3] || entity.handle;
+                        if (name) {
+                            html += `<div class="whois-row"><span class="whois-label">${icon} ${roleLabel}:</span><span class="whois-value">${name}</span></div>`;
+                        }
                     }
                 });
             }
@@ -291,20 +480,27 @@
                 if (data.domains && data.domains.length > 0) {
                     const domainInfo = data.domains[0];
                     let html = '<div class="whois-info">';
-                    html += `<div class="whois-row"><span class="whois-label">Domain:</span><span class="whois-value">${domainInfo.domain}</span></div>`;
+                    html += `<div class="whois-row"><span class="whois-label">🌐 Domain:</span><span class="whois-value">${domainInfo.domain}</span></div>`;
                     if (domainInfo.create_date) {
-                        html += `<div class="whois-row"><span class="whois-label">Created:</span><span class="whois-value">${domainInfo.create_date}</span></div>`;
+                        html += `<div class="whois-row"><span class="whois-label">📅 Created:</span><span class="whois-value">${domainInfo.create_date}</span></div>`;
 
                         // Update date in header
                         const dateEl = document.getElementById(`date-${index}`);
                         if (dateEl) {
-                            const year = new Date(domainInfo.create_date).getFullYear();
-                            const daysOld = Math.floor((new Date() - new Date(domainInfo.create_date)) / (1000 * 60 * 60 * 24));
-                            dateEl.textContent = `(${year}.${String(new Date(domainInfo.create_date).getMonth() + 1).padStart(2, '0')}) ${daysOld} days`;
+                            const regDateObj = new Date(domainInfo.create_date);
+                            const year = regDateObj.getFullYear();
+                            const month = String(regDateObj.getMonth() + 1).padStart(2, '0');
+                            const daysOld = Math.floor((new Date() - regDateObj) / (1000 * 60 * 60 * 24));
+                            dateEl.innerHTML = `<span style="color:#16a34a;font-weight:600">(${year}.${month})</span> ${domain}`;
+
+                            const extraEl = document.getElementById(`extra-${index}`);
+                            if (extraEl) {
+                                extraEl.textContent = `${daysOld}d`;
+                            }
                         }
                     }
                     if (domainInfo.update_date) {
-                        html += `<div class="whois-row"><span class="whois-label">Updated:</span><span class="whois-value">${domainInfo.update_date}</span></div>`;
+                        html += `<div class="whois-row"><span class="whois-label">🔄 Updated:</span><span class="whois-value">${domainInfo.update_date}</span></div>`;
                     }
                     html += '</div>';
                     detailsDiv.innerHTML = html;
@@ -312,9 +508,9 @@
                     throw new Error('No data found');
                 }
             } catch (fallbackError) {
-                detailsDiv.innerHTML = `<div class="error">Failed to fetch WHOIS information. Domain may not be registered or API is unavailable.</div>
-                    <div style="margin-top: 10px; font-size: 12px; color: #666;">
-                        <a href="https://who.is/whois/${domain}" target="_blank" style="color: #1976d2;">Check on who.is →</a>
+                detailsDiv.innerHTML = `<div class="error">❌ Failed to fetch WHOIS information. Domain may not be registered or API is unavailable.</div>
+                    <div style="margin-top: 12px; font-size: 13px; color: #6b7280;">
+                        <a href="https://who.is/whois/${domain}" target="_blank" style="color: #2563eb; text-decoration: none;">🔗 Check on who.is →</a>
                     </div>`;
             }
         }
